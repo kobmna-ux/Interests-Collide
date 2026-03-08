@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Path: Where Astrophysics Meets the Liberal Arts</title>
+<meta name="description" content="Combine your astrophysics and liberal arts interests to discover interdisciplinary programs, universities, and career paths.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body,#root{min-height:100vh;background:#08080f}
+button{border:none;outline:none;font-family:inherit}
+button:focus-visible{outline:2px solid rgba(140,180,255,0.5);outline-offset:2px}
+::selection{background:rgba(140,180,255,0.25);color:#fff}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.07);border-radius:3px}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const{useState,useEffect,useRef}=React;
+
+const ASTRO_FIELDS=[
+  {id:"exoplanet",name:"Exoplanets & Planetary Science",emoji:"\u{1FA90}",color:"#4FC3F7"},
+  {id:"blackhole",name:"Black Holes & Relativistic Astrophysics",emoji:"\u{1F573}\uFE0F",color:"#CE93D8"},
+  {id:"cosmology",name:"Cosmology",emoji:"\u{1F30C}",color:"#FFD54F"},
+  {id:"stellar",name:"Stellar Physics",emoji:"\u2B50",color:"#FFB74D"},
+  {id:"highenergy",name:"High-Energy Astrophysics",emoji:"\u{1F4A5}",color:"#EF5350"},
+  {id:"gravwave",name:"Gravitational Wave Astronomy",emoji:"\u3030\uFE0F",color:"#80CBC4"},
+  {id:"galaxy",name:"Galaxy Physics",emoji:"\u{1F300}",color:"#9FA8DA"},
+  {id:"solar",name:"Solar & Space Plasma Physics",emoji:"\u2600\uFE0F",color:"#FFF176"},
+  {id:"computation",name:"Computational Astrophysics",emoji:"\u{1F4BB}",color:"#A5D6A7"},
+  {id:"instrument",name:"Instrumentation & Experimental",emoji:"\u{1F527}",color:"#BCAAA4"},
+  {id:"starform",name:"Star Formation & Astrochemistry",emoji:"\u{1F32B}\uFE0F",color:"#B0BEC5"}
+];
+
+const LA_FIELDS=[
+  {id:"philosophy",name:"Philosophy",emoji:"\u{1F9E0}",color:"#B39DDB"},
+  {id:"polisci",name:"Political Science & IR",emoji:"\u{1F3DB}\uFE0F",color:"#90CAF9"},
+  {id:"economics",name:"Economics",emoji:"\u{1F4C8}",color:"#FFD54F"},
+  {id:"history",name:"History",emoji:"\u{1F4DC}",color:"#FFAB91"},
+  {id:"literature",name:"Literature & Creative Writing",emoji:"\u{1F4D6}",color:"#F48FB1"},
+  {id:"psychology",name:"Psychology",emoji:"\u{1FA9F}",color:"#80CBC4"},
+  {id:"sociology",name:"Sociology & Anthropology",emoji:"\u{1F30D}",color:"#A5D6A7"},
+  {id:"linguistics",name:"Linguistics",emoji:"\u{1F5E3}\uFE0F",color:"#4FC3F7"},
+  {id:"arthistory",name:"Art History & Visual Culture",emoji:"\u{1F3A8}",color:"#CE93D8"},
+  {id:"environment",name:"Environmental Studies",emoji:"\u{1F331}",color:"#AED581"},
+  {id:"music",name:"Music & Sound Studies",emoji:"\u{1F3B5}",color:"#FFE082"}
+];
+
+const INTERDISCIPLINARY={
+  exoplanet_philosophy:{field:"Astrobiology & Philosophy of Science",why:"The search for extraterrestrial life raises the deepest philosophical questions: what IS life? How do we know something is alive? What counts as evidence for something we\u2019ve never seen?",
+    programs:["University of Edinburgh \u2014 MSc Science & Religion includes astrobiology philosophy","Arizona State University \u2014 School of Earth & Space Exploration + philosophy of science faculty","Cambridge \u2014 History & Philosophy of Science Tripos with astrobiology connections"],
+    careers:["Bioethics policy advisor","Science communication & philosophy","Research in philosophy of science","SETI Institute \u2014 philosophical implications team"],
+    note:"This intersection barely existed 20 years ago. It\u2019s now one of the fastest-growing areas in philosophy of science."},
+  exoplanet_economics:{field:"Space Economics & Resource Policy",why:"Who owns an asteroid\u2019s minerals? How do you price the discovery of habitable worlds? Space is becoming an economic frontier, and someone needs to think about incentive structures and property rights.",
+    programs:["Colorado School of Mines \u2014 Space Resources program","George Washington University \u2014 Space Policy Institute","London School of Economics \u2014 economic regulation of space"],
+    careers:["Space policy analyst (NASA, ESA, JAXA)","Commercial space industry strategist","Asteroid mining economics researcher","International space law & economics"],
+    note:"The commercial space industry is growing ~15% annually. Economists who understand orbital mechanics are extraordinarily rare and valuable."},
+  exoplanet_literature:{field:"Science Fiction Studies & Science Communication",why:"How humanity imagines alien worlds shapes how we search for them. Sci-fi isn\u2019t just entertainment \u2014 it\u2019s a laboratory for thought experiments about contact, habitability, and otherness.",
+    programs:["MIT \u2014 Comparative Media Studies + planetary science","University of Liverpool \u2014 MA Science Fiction Studies","UC Riverside \u2014 Eaton Collection of Science Fiction (largest in the world)"],
+    careers:["Science journalist / author","NASA/ESA public engagement","Sci-fi consulting for film/TV","Science communication strategist"],
+    note:"Carl Sagan was both a planetary scientist and a bestselling author. That double identity is more in demand now than ever."},
+  exoplanet_psychology:{field:"Astrobiology & Cognitive Science",why:"If we detect an alien signal, how will humanity psychologically respond? How does isolation in space affect cognition? What would an \u2018alien mind\u2019 even mean?",
+    programs:["NASA Behavioral Health programs \u2014 astronaut psychology","University of Hertfordshire \u2014 astrobiology + psychology research","Carnegie Mellon \u2014 cognitive science with computational modeling"],
+    careers:["NASA Human Factors researcher","Space psychology specialist","Science communication focused on public response to discovery"],
+    note:"Long-duration spaceflight psychology is a critical bottleneck for Mars missions."},
+  exoplanet_environment:{field:"Planetary Habitability & Earth Systems",why:"Understanding what makes a planet habitable requires understanding what\u2019s happening to OUR planet. Climate science and exoplanet science use the same atmospheric models.",
+    programs:["Penn State \u2014 Astrobiology Research Center","University of Washington \u2014 Virtual Planetary Laboratory","ETH Zurich \u2014 Earth & Planetary Sciences"],
+    careers:["Climate modeler (transferable between exoplanets and Earth)","NASA Habitability researcher","Environmental policy with planetary perspective","Earth systems scientist"],
+    note:"The atmospheric retrieval techniques used on exoplanets are directly applicable to monitoring Earth\u2019s atmosphere."},
+  cosmology_philosophy:{field:"Philosophy of Physics & Cosmology",why:"What does it mean for the universe to have a \u2018beginning\u2019? Can we test theories about regions we\u2019ll never observe? Cosmology is where physics hits philosophical bedrock.",
+    programs:["Oxford \u2014 Philosophy of Physics (one of the best globally)","University of Pittsburgh \u2014 History & Philosophy of Science (strong in philosophy of physics)","London School of Economics \u2014 Philosophy of Science"],
+    careers:["Academic philosopher of physics","Science writer on foundational questions","Research at foundations (Foundational Questions Institute, Templeton)","Ethics of fundamental research funding"],
+    note:"The multiverse debate is fundamentally a philosophical question dressed in physics language. This intersection is where it gets settled."},
+  cosmology_economics:{field:"Econometrics & Cosmological Data Analysis",why:"Cosmologists and economists both extract signal from noisy data using Bayesian statistics. The mathematical toolkit is nearly identical.",
+    programs:["University of Chicago \u2014 strong in both cosmology and econometrics","Princeton \u2014 astrophysics + economics programs share statistical methods","Stanford \u2014 data science approaches spanning both"],
+    careers:["Quantitative finance / hedge fund analyst","Data scientist at tech companies","Economic policy researcher using Bayesian methods","Academic cosmologist or econometrician"],
+    note:"Multiple cosmologists have successfully moved to quantitative finance. The math is the same; only the data source changes."},
+  cosmology_history:{field:"History of Science & Cosmology",why:"How humanity\u2019s understanding of the universe evolved from Ptolemy to JWST. The history of cosmology is the history of how we learn to think differently.",
+    programs:["Harvard \u2014 History of Science department","Cambridge \u2014 History & Philosophy of Science","University of Wisconsin-Madison \u2014 History of Science"],
+    careers:["Museum curator (science museums)","Science historian / author","Documentary research & production","University teaching"],
+    note:"Understanding why past scientific revolutions happened helps predict where the next ones will come from."},
+  blackhole_philosophy:{field:"Philosophy of Spacetime & Information",why:"Black holes raise genuine philosophical paradoxes: the information paradox, the nature of singularities, what \u2018inside\u2019 means when space and time switch roles.",
+    programs:["Oxford \u2014 Philosophy of Physics","Rutgers \u2014 Philosophy of Physics group","Perimeter Institute \u2014 interdisciplinary research"],
+    careers:["Academic philosopher of physics","Research at theoretical physics institutes","Science writing on foundational questions"],
+    note:"The black hole information paradox is arguably the most important open problem in theoretical physics, and it\u2019s fundamentally a philosophical question about what information IS."},
+  blackhole_arthistory:{field:"Scientific Visualization & Visual Culture of Science",why:"The EHT black hole image wasn\u2019t a photograph \u2014 it was a reconstruction. How we visualize the invisible shapes public understanding and scientific practice itself.",
+    programs:["MIT \u2014 Art, Culture, and Technology + media lab","Rhode Island School of Design \u2014 Nature-Culture-Sustainability","SVA \u2014 MFA Design for Social Innovation"],
+    careers:["Scientific visualization designer","Data visualization specialist","Science museum exhibition designer","Science documentary director"],
+    note:"The most famous \u2018image\u2019 in recent astrophysics (M87*) required as much visual design as data analysis. That\u2019s this intersection."},
+  computation_economics:{field:"Computational Social Science & Data Science",why:"The same simulation and ML skills that model galaxy formation can model economic systems. Computational thinking is the universal solvent of modern research.",
+    programs:["MIT \u2014 Computational Science & Engineering","Stanford \u2014 MS in Computational Social Science","University of Chicago \u2014 MS in Computational Analysis and Public Policy"],
+    careers:["Data scientist (tech, finance, government)","Quantitative researcher","Machine learning engineer","Computational social scientist"],
+    note:"This is arguably the highest-ROI career intersection on this entire page. Demand for computational skills exceeds supply in every field."},
+  computation_linguistics:{field:"Natural Language Processing & Computational Linguistics",why:"If you can write code for astrophysical simulations AND understand how language works as a system, you\u2019re positioned at the heart of the AI revolution.",
+    programs:["Stanford \u2014 NLP Group","University of Edinburgh \u2014 School of Informatics + Linguistics","Johns Hopkins \u2014 Center for Language and Speech Processing"],
+    careers:["NLP / AI researcher","ML engineer at major tech companies","Computational linguist","AI safety researcher"],
+    note:"This intersection is where ChatGPT, translation tools, and voice assistants come from. Salaries in this area are among the highest in tech."},
+  computation_psychology:{field:"Computational Cognitive Science",why:"Building computational models of how the mind works. Simulating cognition is the bridge between psychology\u2019s theories and AI\u2019s architectures.",
+    programs:["MIT \u2014 Brain and Cognitive Sciences","Stanford \u2014 Symbolic Systems Program","Princeton \u2014 Computational Cognitive Science Lab"],
+    careers:["AI researcher (cognitive architectures)","UX researcher at tech companies","Computational neuroscientist","AI safety and alignment researcher"],
+    note:"Understanding how humans think is increasingly important for building AI that thinks safely."},
+  gravwave_instrument:{field:"Precision Measurement & Experimental Physics",why:"LIGO is the most sensitive instrument ever built. If you want to push the limits of what\u2019s physically measurable, this is the frontier.",
+    programs:["Caltech \u2014 LIGO Laboratory","MIT \u2014 LIGO Lab + Kavli Institute","University of Glasgow \u2014 Institute for Gravitational Research"],
+    careers:["Experimental physicist","Precision instrumentation engineer","Quantum sensing researcher","Metrology and standards (NIST, PTB)"],
+    note:"The skills from building gravitational wave detectors transfer directly to quantum computing hardware, semiconductor manufacturing, and defense sensors."},
+  gravwave_music:{field:"Signal Processing & Sound Design",why:"Gravitational waves are literally converted to sound for analysis. Signal processing, Fourier transforms, and frequency analysis are shared languages between GW astronomy and music.",
+    programs:["Stanford \u2014 CCRMA (Center for Computer Research in Music and Acoustics)","Georgia Tech \u2014 Music Technology","NYU \u2014 Music Technology + Steinhardt"],
+    careers:["Audio engineer / producer","Signal processing engineer","Acoustic designer","Sonification researcher"],
+    note:"LIGO scientists regularly \u2018listen\u2019 to their data. The chirp of a black hole merger is literally a sound. Musicians and physicists share more tools than either group realizes."},
+  stellar_history:{field:"History of Astronomy & Science",why:"The history of stellar physics is the history of how we learned to read starlight. Spectroscopy, nuclear physics, the distance ladder \u2014 each breakthrough rewrote what we thought was possible.",
+    programs:["Harvard \u2014 History of Science + Wolbach Library","University of Cambridge \u2014 History and Philosophy of Science + IoA","University of Oklahoma \u2014 History of Science"],
+    careers:["Science historian / author","Museum curator","Science policy historian","Rare book / archive specialist"],
+    note:"Harvard\u2019s collection includes the glass plate photographs that women \u2018computers\u2019 used to classify stars in the early 1900s. That story alone could fill a career."},
+  highenergy_polisci:{field:"Nuclear Security & Science Policy",why:"The physics of particle acceleration and nuclear reactions is inseparable from geopolitics. Arms control, nonproliferation, and energy policy all need physicists who understand power \u2014 both kinds.",
+    programs:["Stanford \u2014 Center for International Security and Cooperation","MIT \u2014 Security Studies Program","Princeton \u2014 Program on Science and Global Security"],
+    careers:["Nuclear nonproliferation analyst","Defense science advisor","Science policy researcher","Intelligence analyst (technical)"],
+    note:"The overlap between high-energy physics knowledge and national security is one of the most direct paths from astrophysics to government influence."},
+  galaxy_sociology:{field:"Science, Technology & Society (STS)",why:"How does the sociology of scientific communities shape what gets discovered? Who gets telescope time? Whose questions get funded? The sociology of astronomy is a window into the sociology of knowledge itself.",
+    programs:["MIT \u2014 STS Program","Cornell \u2014 Science & Technology Studies","University of Edinburgh \u2014 Science, Technology & Innovation Studies"],
+    careers:["Science policy advisor","Research on equity in STEM","Science journalist","University administrator / DEI in sciences"],
+    note:"Astronomy has been a test case for many STS studies because its community is relatively small and its funding decisions are unusually transparent."},
+  solar_environment:{field:"Space Weather & Climate Science",why:"The Sun drives Earth\u2019s climate system. Solar variability, space weather impacts on power grids, and the intersection of space physics with environmental policy.",
+    programs:["University of Colorado Boulder \u2014 LASP (Laboratory for Atmospheric and Space Physics)","Imperial College London \u2014 Space Weather research","University of Reading \u2014 Meteorology & Space Weather"],
+    careers:["Space weather forecaster (NOAA, ESA)","Climate scientist","Satellite risk analyst","Renewable energy grid resilience planner"],
+    note:"A single major solar storm could cause trillions of dollars in infrastructure damage. Space weather prediction is becoming critical infrastructure."},
+  starform_environment:{field:"Astrochemistry & Origins of Life",why:"The molecules that became life on Earth were forged in interstellar clouds and delivered by comets. Understanding where life\u2019s ingredients come from is simultaneously astrochemistry and environmental origin science.",
+    programs:["NASA Astrobiology Institute (multi-university)","Leiden University \u2014 Leiden Observatory astrochemistry group","University of Virginia \u2014 Astrochemistry Lab"],
+    careers:["Astrobiologist","Origin-of-life researcher","Science museum / planetarium director","Environmental chemistry researcher"],
+    note:"The James Webb Space Telescope is detecting the same molecules in distant gas clouds that form the building blocks of DNA. This is where chemistry meets cosmic history."},
+  instrument_arthistory:{field:"Museum Technology & Digital Heritage",why:"The same imaging technologies used in astronomy \u2014 multispectral imaging, computational reconstruction \u2014 are revolutionizing art conservation and archaeology.",
+    programs:["UCL \u2014 Centre for Digital Humanities","University of Oxford \u2014 digital archaeology projects","Rochester Institute of Technology \u2014 imaging science + museum studies"],
+    careers:["Museum conservation technologist","Digital heritage specialist","Cultural heritage imaging scientist","Art authentication analyst"],
+    note:"Astronomers\u2019 techniques for extracting faint signals from noise are literally being used to read burned scrolls from Herculaneum. The same math, completely different objects."},
+};
+
+function getRecommendations(astroIds, laIds) {
+  const results = [];
+  const seen = new Set();
+  astroIds.forEach(a => {
+    laIds.forEach(l => {
+      const key1 = a + "_" + l;
+      const key2 = l + "_" + a;
+      if (INTERDISCIPLINARY[key1] && !seen.has(key1)) { results.push({...INTERDISCIPLINARY[key1], astro: a, la: l, key: key1}); seen.add(key1); }
+      if (INTERDISCIPLINARY[key2] && !seen.has(key2)) { results.push({...INTERDISCIPLINARY[key2], astro: a, la: l, key: key2}); seen.add(key2); }
+    });
+  });
+
+  // general recs based on individual fields
+  const generalCareers = [];
+  const generalPrograms = [];
+
+  astroIds.forEach(a => {
+    if(a==="computation"){generalCareers.push("Data scientist","ML engineer","Quantitative analyst");generalPrograms.push("Any university with strong CS + physics departments")}
+    if(a==="exoplanet"){generalCareers.push("Planetary scientist (NASA/JPL/ESA)","Astrobiologist");generalPrograms.push("Caltech, MIT, University of Arizona, University of Chicago")}
+    if(a==="cosmology"){generalCareers.push("Theoretical physicist","Cosmological survey scientist");generalPrograms.push("Princeton, Cambridge, University of Chicago, Stanford")}
+    if(a==="blackhole"){generalCareers.push("Theoretical astrophysicist","Numerical relativist");generalPrograms.push("Caltech, Princeton, Perimeter Institute, AEI Potsdam")}
+    if(a==="gravwave"){generalCareers.push("Experimental physicist","Signal processing engineer");generalPrograms.push("Caltech, MIT, University of Glasgow, AEI Hannover")}
+    if(a==="stellar"){generalCareers.push("Stellar astronomer","Nuclear astrophysicist");generalPrograms.push("Ohio State, Monash University, University of Cambridge")}
+    if(a==="highenergy"){generalCareers.push("X-ray / gamma-ray astronomer","Astroparticle physicist");generalPrograms.push("Penn State, University of Maryland, MPIK Heidelberg")}
+    if(a==="galaxy"){generalCareers.push("Galaxy evolution researcher","Survey astronomer");generalPrograms.push("Yale, UC Santa Cruz, Leiden University, Durham")}
+    if(a==="solar"){generalCareers.push("Solar physicist","Space weather forecaster");generalPrograms.push("University of Colorado Boulder, HAO/NCAR, University of Warwick")}
+    if(a==="instrument"){generalCareers.push("Instrumentation scientist","Systems engineer");generalPrograms.push("Caltech, University of Arizona (Steward Observatory), University of Michigan")}
+    if(a==="starform"){generalCareers.push("Radio/submm astronomer","Astrochemist");generalPrograms.push("Harvard-CfA, University of Virginia, Leiden University")}
+  });
+  laIds.forEach(l => {
+    if(l==="economics"){generalCareers.push("Economist (policy/research/finance)","Quantitative analyst")}
+    if(l==="polisci"){generalCareers.push("Policy analyst","Diplomat or foreign service officer")}
+    if(l==="philosophy"){generalCareers.push("Lawyer (philosophy \u2192 law school is a strong pipeline)","Ethics consultant")}
+    if(l==="psychology"){generalCareers.push("Clinical or research psychologist","UX researcher")}
+    if(l==="linguistics"){generalCareers.push("NLP engineer","Computational linguist")}
+    if(l==="literature"){generalCareers.push("Author / journalist","Editor or publishing professional")}
+    if(l==="history"){generalCareers.push("Historian / archivist","Museum professional")}
+    if(l==="sociology"){generalCareers.push("Social researcher","Nonprofit / community development")}
+    if(l==="arthistory"){generalCareers.push("Museum curator","Visual media analyst")}
+    if(l==="environment"){generalCareers.push("Environmental policy analyst","Sustainability consultant")}
+    if(l==="music"){generalCareers.push("Music technologist","Audio engineer / producer")}
+  });
+
+  return {matches: results, generalCareers: [...new Set(generalCareers)], generalPrograms: [...new Set(generalPrograms)]};
+}
+
+function DotField(){
+  const ref=useRef(null);
+  useEffect(()=>{
+    const c=ref.current;if(!c)return;const ctx=c.getContext("2d");
+    const resize=()=>{c.width=window.innerWidth;c.height=window.innerHeight};
+    resize();window.addEventListener("resize",resize);
+    const dots=Array.from({length:100},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*1.2+0.2,a:Math.random(),speed:Math.random()*0.003+0.001,hue:210+Math.random()*60}));
+    let frame;const draw=()=>{ctx.fillStyle="rgba(8,8,15,1)";ctx.fillRect(0,0,c.width,c.height);
+      dots.forEach(d=>{d.a+=d.speed;ctx.beginPath();ctx.arc(d.x,d.y,d.r,0,Math.PI*2);ctx.fillStyle=`hsla(${d.hue},35%,70%,${Math.max(0,0.12+Math.sin(d.a)*0.28)})`;ctx.fill()});
+      frame=requestAnimationFrame(draw)};draw();
+    return()=>{cancelAnimationFrame(frame);window.removeEventListener("resize",resize)};
+  },[]);
+  return React.createElement("canvas",{ref,style:{position:"fixed",inset:0,zIndex:0}});
+}
+
+function Chip({item, selected, onClick}) {
+  const sel = selected.includes(item.id);
+  const rgb = item.color ? hexToRgb(item.color) : "150,160,180";
+  return React.createElement("button",{onClick:()=>onClick(item.id),style:{
+    display:"inline-flex",alignItems:"center",gap:8,
+    padding:"10px 16px",borderRadius:12,
+    background:sel?`rgba(${rgb},0.15)`:"rgba(255,255,255,0.025)",
+    border:sel?`1.5px solid rgba(${rgb},0.4)`:"1px solid rgba(255,255,255,0.06)",
+    color:sel?item.color:"rgba(190,195,210,0.55)",
+    fontSize:13.5,fontFamily:"'DM Sans',sans-serif",fontWeight:sel?600:400,
+    cursor:"pointer",transition:"all 0.25s ease",
+    transform:sel?"scale(1.02)":"scale(1)"}},
+    React.createElement("span",{style:{fontSize:18}},item.emoji),
+    item.name);
+}
+
+function hexToRgb(h){return[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)].join(",")}
+
+function MatchCard({match, delay}) {
+  const[vis,setVis]=useState(false);
+  useEffect(()=>{const t=setTimeout(()=>setVis(true),delay);return()=>clearTimeout(t)},[delay]);
+  return React.createElement("div",{style:{
+    opacity:vis?1:0,transform:vis?"translateY(0)":"translateY(30px)",transition:"all 0.6s cubic-bezier(0.4,0,0.2,1)",
+    background:"rgba(255,255,255,0.025)",border:"1px solid rgba(255,255,255,0.06)",borderRadius:20,padding:"24px",marginBottom:18}},
+    React.createElement("div",{style:{fontSize:10,fontFamily:"'IBM Plex Mono',monospace",color:"rgba(140,180,255,0.6)",letterSpacing:2.5,textTransform:"uppercase",marginBottom:10,fontWeight:500}},"\u2728 Interdisciplinary Match"),
+    React.createElement("h3",{style:{fontSize:"clamp(17px,4vw,21px)",fontWeight:700,color:"#E5E0F0",margin:"0 0 12px",fontFamily:"'Source Serif 4',Georgia,serif",lineHeight:1.3}},match.field),
+    React.createElement("p",{style:{fontSize:14.5,color:"rgba(200,195,220,0.7)",lineHeight:1.75,margin:"0 0 18px",fontFamily:"'DM Sans',sans-serif"}},match.why),
+    match.note && React.createElement("div",{style:{background:"rgba(140,180,255,0.06)",border:"1px solid rgba(140,180,255,0.1)",borderRadius:12,padding:"12px 16px",marginBottom:18}},
+      React.createElement("p",{style:{fontSize:13,color:"rgba(180,195,230,0.7)",lineHeight:1.65,margin:0,fontFamily:"'DM Sans',sans-serif",fontStyle:"italic"}},"\u{1F4A1} "+match.note)),
+    React.createElement("div",{style:{marginBottom:16}},
+      React.createElement("div",{style:{fontSize:10,fontFamily:"'IBM Plex Mono',monospace",color:"rgba(190,195,210,0.35)",letterSpacing:1.5,textTransform:"uppercase",marginBottom:8,fontWeight:500}},"\u{1F3EB} Programs to Explore"),
+      match.programs.map((p,i)=>React.createElement("div",{key:i,style:{fontSize:13,color:"rgba(190,195,210,0.6)",lineHeight:1.6,padding:"4px 0",fontFamily:"'DM Sans',sans-serif",borderBottom:i<match.programs.length-1?"1px solid rgba(255,255,255,0.03)":"none"}},p))),
+    React.createElement("div",null,
+      React.createElement("div",{style:{fontSize:10,fontFamily:"'IBM Plex Mono',monospace",color:"rgba(190,195,210,0.35)",letterSpacing:1.5,textTransform:"uppercase",marginBottom:8,fontWeight:500}},"\u{1F4BC} Career Paths"),
+      React.createElement("div",{style:{display:"flex",flexWrap:"wrap",gap:6}},match.careers.map((c,i)=>React.createElement("span",{key:i,style:{fontSize:12,padding:"5px 12px",borderRadius:20,background:"rgba(255,255,255,0.04)",border:"1px solid rgba(255,255,255,0.06)",color:"rgba(190,195,210,0.55)",fontFamily:"'IBM Plex Mono',monospace"}},c)))));
+}
+
+function App(){
+  const[step,setStep]=useState(0);
+  const[astroSel,setAstroSel]=useState([]);
+  const[laSel,setLaSel]=useState([]);
+  const[results,setResults]=useState(null);
+  const[titleVis,setTitleVis]=useState(false);
+
+  useEffect(()=>{const t=setTimeout(()=>setTitleVis(true),300);return()=>clearTimeout(t)},[]);
+
+  const toggleAstro=id=>{setAstroSel(prev=>prev.includes(id)?prev.filter(x=>x!==id):prev.length<2?[...prev,id]:prev)};
+  const toggleLa=id=>{setLaSel(prev=>prev.includes(id)?prev.filter(x=>x!==id):prev.length<2?[...prev,id]:prev)};
+  const next=()=>setStep(1);
+  const generate=()=>{setResults(getRecommendations(astroSel,laSel));setStep(2)};
+  const reset=()=>{setStep(0);setAstroSel([]);setLaSel([]);setResults(null)};
+
+  return React.createElement("div",{style:{minHeight:"100vh",position:"relative"}},
+    React.createElement(DotField),
+    React.createElement("div",{style:{position:"relative",zIndex:1,minHeight:"100vh",display:"flex",flexDirection:"column",justifyContent:step===0&&astroSel.length===0?"center":"flex-start",paddingTop:step>0||astroSel.length>0?44:0,paddingBottom:60}},
+
+      step===0&&React.createElement("div",{style:{maxWidth:640,margin:"0 auto",padding:"0 24px",opacity:titleVis?1:0,transform:titleVis?"translateY(0)":"translateY(30px)",transition:"all 0.8s cubic-bezier(0.4,0,0.2,1)"}},
+        React.createElement("div",{style:{textAlign:"center",marginBottom:32}},
+          React.createElement("div",{style:{fontSize:48,marginBottom:16,animation:"float 3s ease-in-out infinite"}},"\u{1F52D}\u{1F4DA}"),
+          React.createElement("h1",{style:{fontSize:"clamp(24px,6vw,38px)",fontWeight:700,fontFamily:"'Source Serif 4',Georgia,serif",background:"linear-gradient(135deg,#4FC3F7,#B39DDB,#FFAB91)",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent",marginBottom:12,lineHeight:1.25}},
+            "Where Your Interests Collide"),
+          React.createElement("p",{style:{fontSize:"clamp(13px,3.5vw,15px)",color:"rgba(190,195,210,0.45)",lineHeight:1.7,fontFamily:"'DM Sans',sans-serif",maxWidth:440,margin:"0 auto"}},
+            "Select your top results from both quizzes. We\u2019ll show you interdisciplinary fields, university programs, and careers you probably didn\u2019t know existed.")),
+
+        React.createElement("div",{style:{marginBottom:28}},
+          React.createElement("div",{style:{fontSize:11,fontFamily:"'IBM Plex Mono',monospace",color:"rgba(140,180,255,0.5)",letterSpacing:2,textTransform:"uppercase",marginBottom:12,fontWeight:500}},
+            "\u{1F52D} Your Astrophysics Results (pick up to 2)"),
+          React.createElement("div",{style:{display:"flex",flexWrap:"wrap",gap:8}},
+            ASTRO_FIELDS.map(f=>React.createElement(Chip,{key:f.id,item:f,selected:astroSel,onClick:toggleAstro})))),
+
+        astroSel.length>0&&React.createElement("div",{style:{textAlign:"center",marginTop:8}},
+          React.createElement("button",{onClick:next,disabled:astroSel.length===0,style:{
+            background:astroSel.length>0?"linear-gradient(135deg,rgba(79,195,247,0.15),rgba(179,157,219,0.12))":"rgba(255,255,255,0.03)",
+            border:"1.5px solid rgba(79,195,247,0.3)",borderRadius:14,padding:"13px 36px",
+            color:"#C5CADB",fontSize:15,fontWeight:600,cursor:"pointer",fontFamily:"'DM Sans',sans-serif",transition:"all 0.3s ease"}},
+            "Next: Liberal Arts \u2192"))),
+
+      step===1&&React.createElement("div",{style:{maxWidth:640,margin:"0 auto",padding:"0 24px"}},
+        React.createElement("div",{style:{textAlign:"center",marginBottom:28}},
+          React.createElement("div",{style:{fontSize:10,fontFamily:"'IBM Plex Mono',monospace",color:"rgba(190,195,210,0.35)",letterSpacing:2,marginBottom:6}},"STEP 2 OF 2"),
+          React.createElement("h2",{style:{fontSize:"clamp(20px,5vw,28px)",fontWeight:700,color:"#E5E0F0",fontFamily:"'Source Serif 4',Georgia,serif",marginBottom:8}},"Now your liberal arts side"),
+          React.createElement("p",{style:{fontSize:13,color:"rgba(190,195,210,0.4)",fontFamily:"'DM Sans',sans-serif"}},"Pick up to 2 from your quiz results.")),
+
+        React.createElement("div",{style:{display:"flex",flexWrap:"wrap",gap:8,marginBottom:24}},
+          LA_FIELDS.map(f=>React.createElement(Chip,{key:f.id,item:f,selected:laSel,onClick:toggleLa}))),
+
+        laSel.length>0&&React.createElement("div",{style:{textAlign:"center"}},
+          React.createElement("button",{onClick:generate,style:{
+            background:"linear-gradient(135deg,rgba(179,157,219,0.18),rgba(255,171,145,0.14))",
+            border:"1.5px solid rgba(179,157,219,0.35)",borderRadius:14,padding:"14px 40px",
+            color:"#D5CEDF",fontSize:16,fontWeight:600,cursor:"pointer",fontFamily:"'DM Sans',sans-serif",transition:"all 0.3s ease"}},
+            "\u2728 Show Me My Map"))),
+
+      step===2&&results&&React.createElement("div",{style:{maxWidth:640,margin:"0 auto",padding:"0 20px"}},
+        React.createElement("div",{style:{textAlign:"center",marginBottom:36}},
+          React.createElement("div",{style:{fontSize:42,marginBottom:12}},"\u{1F30C}"),
+          React.createElement("h2",{style:{fontSize:"clamp(22px,5.5vw,30px)",fontWeight:700,color:"#E5E0F0",fontFamily:"'Source Serif 4',Georgia,serif",marginBottom:8,lineHeight:1.3}},"Your Interdisciplinary Map"),
+          React.createElement("p",{style:{fontSize:12,color:"rgba(190,195,210,0.35)",fontFamily:"'IBM Plex Mono',monospace",letterSpacing:1}},
+            `${results.matches.length} intersection${results.matches.length!==1?"s":""} found \u00b7 ${results.generalCareers.length} career paths`)),
+
+        results.matches.length>0?
+          results.matches.map((m,i)=>React.createElement(MatchCard,{key:m.key,match:m,delay:200+i*300})):
+          React.createElement("div",{style:{background:"rgba(255,255,255,0.025)",borderRadius:20,padding:"28px 24px",marginBottom:18,textAlign:"center"}},
+            React.createElement("p",{style:{fontSize:14,color:"rgba(190,195,210,0.5)",fontFamily:"'DM Sans',sans-serif",lineHeight:1.7}},
+              "No specific intersection data for this exact combination yet \u2014 but check the general recommendations below. The most interesting paths are often ones nobody has mapped yet.")),
+
+        React.createElement("div",{style:{background:"rgba(255,255,255,0.02)",border:"1px solid rgba(255,255,255,0.05)",borderRadius:20,padding:"24px",marginBottom:18}},
+          React.createElement("div",{style:{fontSize:10,fontFamily:"'IBM Plex Mono',monospace",color:"rgba(190,195,210,0.35)",letterSpacing:2,textTransform:"uppercase",marginBottom:14,fontWeight:500}},"\u{1F3EB} Universities Strong in Your Fields"),
+          React.createElement("div",{style:{display:"flex",flexDirection:"column",gap:6}},
+            results.generalPrograms.map((p,i)=>React.createElement("div",{key:i,style:{fontSize:13,color:"rgba(190,195,210,0.55)",fontFamily:"'DM Sans',sans-serif",padding:"6px 0",borderBottom:i<results.generalPrograms.length-1?"1px solid rgba(255,255,255,0.03)":"none"}},p)))),
+
+        React.createElement("div",{style:{background:"rgba(255,255,255,0.02)",border:"1px solid rgba(255,255,255,0.05)",borderRadius:20,padding:"24px",marginBottom:18}},
+          React.createElement("div",{style:{fontSize:10,fontFamily:"'IBM Plex Mono',monospace",color:"rgba(190,195,210,0.35)",letterSpacing:2,textTransform:"uppercase",marginBottom:14,fontWeight:500}},"\u{1F4BC} All Career Paths for Your Combination"),
+          React.createElement("div",{style:{display:"flex",flexWrap:"wrap",gap:6}},
+            results.generalCareers.map((c,i)=>React.createElement("span",{key:i,style:{fontSize:12,padding:"6px 14px",borderRadius:20,background:"rgba(255,255,255,0.035)",border:"1px solid rgba(255,255,255,0.05)",color:"rgba(190,195,210,0.55)",fontFamily:"'IBM Plex Mono',monospace",lineHeight:1.4}},c)))),
+
+        React.createElement("div",{style:{background:"rgba(140,180,255,0.04)",border:"1px solid rgba(140,180,255,0.08)",borderRadius:16,padding:"18px 20px",marginBottom:24}},
+          React.createElement("p",{style:{fontSize:13.5,color:"rgba(190,200,225,0.6)",lineHeight:1.7,margin:0,fontFamily:"'DM Sans',sans-serif"}},
+            "\u{1F4A1} ",React.createElement("strong",{style:{color:"rgba(200,210,235,0.75)"}},"Pro tip:")," The most valuable people in any field are those who can bridge two worlds that don\u2019t normally talk to each other. A physicist who understands policy. An economist who can read a spectrum. A linguist who can write simulations. Your unusual combination isn\u2019t a weakness \u2014 it\u2019s your edge.")),
+
+        React.createElement("div",{style:{textAlign:"center",paddingTop:20,borderTop:"1px solid rgba(255,255,255,0.04)"}},
+          React.createElement("button",{onClick:reset,
+            onMouseEnter:e=>{e.target.style.background="rgba(255,255,255,0.06)";e.target.style.color="rgba(210,205,225,0.7)"},
+            onMouseLeave:e=>{e.target.style.background="rgba(255,255,255,0.025)";e.target.style.color="rgba(190,195,210,0.4)"},
+            style:{background:"rgba(255,255,255,0.025)",border:"1px solid rgba(255,255,255,0.06)",borderRadius:12,padding:"12px 32px",color:"rgba(190,195,210,0.4)",fontSize:14,cursor:"pointer",fontFamily:"'DM Sans',sans-serif",transition:"all 0.3s ease"}},"Try Different Combinations"),
+          React.createElement("p",{style:{fontSize:11,color:"rgba(190,195,210,0.2)",fontFamily:"'IBM Plex Mono',monospace",marginTop:12}},"University and career information is for exploration, not definitive guidance. Always verify current programs directly with institutions.")))));
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(App));
+</script>
+</body>
+</html>
